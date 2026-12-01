@@ -183,97 +183,6 @@
         </div>
     </div>
 
-    <!-- Cloud Collaboration Platform Settings Modal -->
-    <div id="cloud-settings-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-2.5 no-print">
-        <div class="bg-white rounded-2xl shadow-2xl max-w-xl w-full overflow-hidden border border-slate-200">
-            <div class="bg-slate-900 text-white px-5 py-3.5 flex items-center justify-between">
-                <h3 class="font-bold text-sm flex items-center gap-2">
-                    <i class="fa-solid fa-cloud-arrow-up text-sky-400"></i>
-                    雲端協作平台匯出設定
-                </h3>
-                <button onclick="closeCloudSettingsModal()" class="text-slate-400 hover:text-white">
-                    <i class="fa-solid fa-xmark text-lg"></i>
-                </button>
-            </div>
-            <div class="p-3 space-y-4 text-xs">
-                <div class="bg-sky-50 border border-sky-200 p-3 rounded-xl text-sky-900 leading-relaxed">
-                    設定完成後，點擊「匯出至雲端協作平台」將自動把還原好的 <strong>Word (.docx)</strong> 與 <strong>Excel (.xlsx)</strong> 傳送至指定雲端協作平台（支援 Webhook / Power Automate / Apps Script、本機雲端同步資料夾、SharePoint / Google Drive / Teams 網頁開啟）。
-                </div>
-
-                <div>
-                    <label class="block font-bold text-slate-700 mb-1">1. 雲端協作平台類型</label>
-                    <select id="cloud-platform-type" onchange="onCloudPlatformTypeChange()" class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white text-xs font-medium">
-                        <option value="webhook">API / Webhook 自動上傳（Power Automate / Google Apps Script / 企業協作平台 API）</option>
-                        <option value="fs_folder">直接寫入雲端同步資料夾（OneDrive / Google Drive 電腦版 / Synology Drive 本機同步目錄）</option>
-                        <option value="portal_open">開啟雲端協作平台網頁並同步下載檔案（SharePoint / Teams / Google Drive / 工程協作平台）</option>
-                    </select>
-                </div>
-
-                <div>
-                    <label class="block font-bold text-slate-700 mb-1">2. 協作平台名稱（顯示於按鈕與紀錄）</label>
-                    <input type="text" id="cloud-platform-name" placeholder="例：竹科專案雲端協作平台 / SharePoint 查驗區" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs">
-                </div>
-
-                <div id="cloud-webhook-group" class="space-y-2">
-                    <label class="block font-bold text-slate-700 mb-1">3. 雲端協作平台接收網址 (Google Apps Script / Webhook URL)</label>
-                    <input type="url" id="cloud-webhook-url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs font-mono">
-                    <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600">
-                        <span>支援 Google Apps Script（自動免 CORS 預檢）自動存入 Google 雲端硬碟資料夾，並可同步顯示於 Google 協作平台。</span>
-                        <button type="button" onclick="toggleGasCodeBox()" class="px-2.5 py-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded font-bold">
-                            <i class="fa-solid fa-code mr-1"></i>複製 Google 接收端程式碼 (Apps Script)
-                        </button>
-                    </div>
-                    <div id="gas-code-box" class="hidden bg-slate-900 text-emerald-300 p-3 rounded-lg text-[11px] font-mono space-y-2">
-                        <div class="flex items-center justify-between text-slate-300">
-                            <span>貼到 script.google.com 並部署為「網頁應用程式 (任何人皆可存取)」：</span>
-                            <button type="button" onclick="copyGasScriptCode()" class="px-2 py-0.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded text-[10px] font-bold">一鍵複製程式碼</button>
-                        </div>
-                        <textarea id="gas-script-textarea" readonly rows="8" class="w-full bg-slate-950 text-emerald-300 p-2 rounded border border-slate-700 text-[10px] font-mono">function doPost(e) {
-  var folderId = "請填入您的Google雲端硬碟資料夾ID";
-  var data = JSON.parse(e.postData.contents);
-  var bytes = Utilities.base64Decode(data.fileBase64);
-  var blob = Utilities.newBlob(bytes, data.mimeType, data.filename);
-  var folder = DriveApp.getFolderById(folderId);
-  var file = folder.createFile(blob);
-  return ContentService.createTextOutput(JSON.stringify({
-    status: "ok",
-    fileUrl: file.getUrl()
-  })).setMimeType(ContentService.MimeType.JSON);
-}</textarea>
-                    </div>
-                </div>
-
-                <div id="cloud-portal-group" class="space-y-2">
-                    <label class="block font-bold text-slate-700 mb-1">Google 協作平台 / 雲端硬碟資料夾網址</label>
-                    <input type="url" id="cloud-portal-url" placeholder="https://sites.google.com/view/... 或 https://drive.google.com/drive/folders/..." class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs font-mono">
-                    <div class="bg-amber-50 border border-amber-200 p-2.5 rounded-lg text-[11px] text-amber-900 leading-relaxed">
-                        <strong>💡 Google 協作平台 (Google Sites) 串接說明：</strong><br>
-                        1. Google 協作平台本身為展示頁面，不直接提供檔案上傳接口；標準做法是<strong>將 Google 雲端硬碟資料夾嵌入協作平台</strong>（在 Google 協作平台編輯器點「插入 → 雲端硬碟」選擇該資料夾）。<br>
-                        2. 上方模式選「API / Webhook」並貼上 Google Apps Script 網址，匯出時就會自動把 Word / Excel 存進該資料夾，協作平台頁面會即時顯示最新查驗表！
-                    </div>
-                </div>
-
-                <div id="cloud-fs-group" class="hidden bg-emerald-50 border border-emerald-200 p-3 rounded-xl space-y-2">
-                    <div class="font-bold text-emerald-900">本機雲端同步資料夾狀態：<span id="cloud-fs-folder-label" class="underline">尚未授權資料夾</span></div>
-                    <button type="button" onclick="pickCloudSyncFolder()" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-bold text-xs">
-                        <i class="fa-solid fa-folder-open mr-1"></i>選擇電腦內的雲端同步資料夾
-                    </button>
-                </div>
-
-                <div class="flex items-center justify-between pt-2 border-t border-slate-200">
-                    <label class="flex items-center gap-2 cursor-pointer font-medium text-slate-700">
-                        <input type="checkbox" id="cloud-also-download" class="rounded text-sky-600">
-                        <span>匯出至雲端時，同時保留一份本機下載備份</span>
-                    </label>
-                    <div class="flex items-center gap-2">
-                        <button type="button" onclick="closeCloudSettingsModal()" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-semibold">取消</button>
-                        <button type="button" onclick="saveCloudSettings()" class="px-4 py-1.5 bg-sky-600 hover:bg-sky-700 text-white rounded-lg font-bold shadow">儲存雲端設定</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
     <!-- Top Navigation Bar -->
     <header class="bg-slate-900 text-white shadow-md sticky top-0 z-40 no-print">
         <div class="w-full px-3 sm:px-4 h-12 flex items-center justify-between">
@@ -285,17 +194,17 @@
                     <h1 class="text-sm sm:text-base font-bold tracking-wide flex items-center gap-2">
                         工程查驗表原檔格式 1:1 還原系統
                         <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-                            Word+Excel獨立雙頁・○/╳/／・□/■切換・照片文字帶入
+                            Word+Excel獨立雙頁・○/╳/／・□/■切換・直接下載雙檔
                         </span>
                     </h1>
-                    <p class="text-xs text-slate-400 hidden sm:block">匯入 Word 與 Excel → 自動解析檔名更新紅字/日期/編號/位置 → 原格式雙檔匯出</p>
+                    <p class="text-xs text-slate-400 hidden sm:block">匯入 Word 與 Excel → 自動解析檔名更新紅字/日期/編號/位置 → 直接下載原格式雙檔</p>
                 </div>
             </div>
 
             <div class="flex items-center gap-2">
-                <button onclick="openCloudSettingsModal()" id="btn-cloud-config" class="px-3 py-1.5 bg-sky-600 hover:bg-sky-500 text-white font-semibold rounded-lg text-xs sm:text-sm transition flex items-center gap-1.5 shadow" title="設定雲端協作平台匯出目標">
-                    <i class="fa-solid fa-cloud-arrow-up"></i>
-                    <span id="header-cloud-label">雲端協作設定</span>
+                <button onclick="exportBothWordAndExcel()" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold rounded-lg text-xs sm:text-sm transition flex items-center gap-1.5 shadow" title="一鍵同時下載 Word 與 Excel 檔案">
+                    <i class="fa-solid fa-download"></i>
+                    <span>下載 Word+Excel</span>
                 </button>
                 <button onclick="undoLastAction()" id="btn-undo-global" disabled class="px-3 py-1.5 bg-slate-700 hover:bg-slate-600 disabled:opacity-40 disabled:cursor-not-allowed text-white font-semibold rounded-lg text-xs sm:text-sm transition flex items-center gap-1.5 shadow" title="還原上一步操作 (Ctrl+Z)">
                     <i class="fa-solid fa-reply"></i>
@@ -418,7 +327,7 @@
                                 <i class="fa-solid fa-file-word"></i>
                             </div>
                             <h3 class="font-bold text-slate-800 text-sm">1. 匯入原版 Word 查驗表</h3>
-                            <p class="text-xs text-slate-500 mt-1">支援 <code class="bg-slate-100 px-1 rounded">.docx</code><br><strong>獨立保存於分頁 2，不與 Excel 覆蓋</strong><br>保留原格式並匯出 .docx</p>
+                            <p class="text-xs text-slate-500 mt-1">支援 <code class="bg-slate-100 px-1 rounded">.docx</code><br><strong>獨立保存於分頁 2，不與 Excel 覆蓋</strong><br>保留原格式並直接下載 .docx</p>
                             <div id="status-word" class="mt-3 text-xs font-semibold text-blue-600">點擊上傳 .docx 原檔</div>
                         </div>
 
@@ -429,7 +338,7 @@
                                 <i class="fa-solid fa-file-excel"></i>
                             </div>
                             <h3 class="font-bold text-slate-800 text-sm">2. 匯入原版 Excel 照片紀錄表</h3>
-                            <p class="text-xs text-slate-500 mt-1">支援 <code class="bg-slate-100 px-1 rounded">.xlsx / .xls</code><br><strong>獨立保存於分頁 3，保留原框線</strong><br>自動帶入照片文字與位置</p>
+                            <p class="text-xs text-slate-500 mt-1">支援 <code class="bg-slate-100 px-1 rounded">.xlsx / .xls</code><br><strong>獨立保存於分頁 3，保留原框線</strong><br>自動帶入照片並直接下載 .xlsx</p>
                             <div id="status-excel" class="mt-3 text-xs font-semibold text-emerald-600">點擊上傳 .xlsx 原檔</div>
                         </div>
 
@@ -440,7 +349,7 @@
                                 <i class="fa-solid fa-camera-retro"></i>
                             </div>
                             <h3 class="font-bold text-slate-800 text-sm">3. 批次匯入現場照片</h3>
-                            <p class="text-xs text-slate-500 mt-1">支援多選 <code class="bg-slate-100 px-1 rounded">.jpg / .png</code><br>AI 辨識白板黑字/藍字<br><strong>自動填入 Excel「說明」下方欄</strong></p>
+                            <p class="text-xs text-slate-500 mt-1">支援多選 <code class="bg-slate-100 px-1 rounded">.jpg / .png</code><br>AI 辨識白板黑字/藍字<br><strong>自動嵌入 Excel 照片框並匯出下載</strong></p>
                             <div id="status-photos" class="mt-3 text-xs font-semibold text-purple-600">點擊上傳多張現場照片</div>
                         </div>
                     </div>
@@ -462,8 +371,8 @@
                             </div>
                         </div>
                         <div id="parse-log" class="bg-slate-900 text-emerald-400 font-mono text-xs p-2.5 rounded-lg h-24 overflow-y-auto space-y-1">
-                            <div>[系統就緒] 請上傳您的 Word (.docx) 與 Excel (.xlsx) 查驗表原檔，系統將分開建立兩份獨立參照頁！</div>
-                            <div class="text-slate-400">提示：Excel 內的「照片位置」與「說明」下方欄位皆會自動帶入文字（不會誤貼照片）。</div>
+                            <div>[系統就緒] 請上傳您的 Word (.docx) 與 Excel (.xlsx) 查驗表原檔，系統將分開建立兩份獨立參照頁，編輯後可直接下載！</div>
+                            <div class="text-slate-400">提示：Excel 內的「照片位置」與照片框皆會自動帶入，並可直接下載保留原樣式的 .xlsx 檔。</div>
                         </div>
                     </div>
                 </section>
@@ -478,7 +387,7 @@
                                     Word 查驗表（獨立參照與編輯頁）
                                     <span id="word-doc-filename" class="text-xs font-normal px-2 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200">尚未載入 Word 原檔</span>
                                 </h2>
-                                <p class="text-xs text-slate-500 mt-0.5">點擊儲存格可直接修改文字、點選 <strong>○ / ╳ / ／</strong> 抽查結果，或點擊 <strong>□ / ■</strong> 切換方框。</p>
+                                <p class="text-xs text-slate-500 mt-0.5">點擊儲存格可直接修改文字、點選 <strong>○ / ╳ / ／</strong> 抽查結果，或點擊 <strong>□ / ■</strong> 切換方框，完成後可直接下載 .docx。</p>
                             </div>
 
                             <div class="flex flex-wrap items-center gap-2">
@@ -488,8 +397,8 @@
                                 <button onclick="switchTab('excel')" class="px-3 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 font-bold rounded-lg text-xs transition flex items-center gap-1.5">
                                     <i class="fa-solid fa-arrow-right-arrow-left"></i> 對照 Excel 照片紀錄表
                                 </button>
-                                <button onclick="exportNativeWordDocx()" class="px-3.5 py-1.5 bg-sky-600 hover:bg-sky-700 text-white font-bold rounded-lg text-xs transition flex items-center gap-1.5 shadow">
-                                    <i class="fa-solid fa-cloud-arrow-up"></i> 匯出 Word 至雲端協作平台
+                                <button onclick="exportNativeWordDocx()" class="px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg text-xs transition flex items-center gap-1.5 shadow">
+                                    <i class="fa-solid fa-file-arrow-down"></i> 下載 Word (.docx)
                                 </button>
                                 <button onclick="window.print()" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-white font-bold rounded-lg text-xs transition flex items-center gap-1.5 shadow">
                                     <i class="fa-solid fa-print"></i> 列印
@@ -545,7 +454,7 @@
                                     Excel 照片紀錄表（獨立參照與編輯頁）
                                     <span id="excel-doc-filename" class="text-xs font-normal px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">尚未載入 Excel 原檔</span>
                                 </h2>
-                                <p class="text-xs text-slate-500 mt-0.5">「照片位置」下方自動填入位置文字，「說明」下方自動填入照片中的設計/實際文字（不會誤貼照片）。</p>
+                                <p class="text-xs text-slate-500 mt-0.5">「照片位置」下方自動填入樓層位置，左側照片框自動嵌入現場照片，完成後可直接下載 .xlsx。</p>
                             </div>
 
                             <div class="flex flex-wrap items-center gap-2">
@@ -556,10 +465,10 @@
                                     <i class="fa-solid fa-arrow-right-arrow-left"></i> 對照 Word 查驗表
                                 </button>
                                 <button onclick="exportNativeExcelXlsx()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg text-xs transition flex items-center gap-1.5 shadow">
-                                    <i class="fa-solid fa-cloud-arrow-up"></i> 匯出 Excel 至雲端協作平台
+                                    <i class="fa-solid fa-file-arrow-down"></i> 下載 Excel (.xlsx)
                                 </button>
                                 <button onclick="exportBothWordAndExcel()" class="px-3 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-lg text-xs transition flex items-center gap-1.5 shadow">
-                                    <i class="fa-solid fa-cloud-arrow-up"></i> 雙檔同步匯出至雲端協作平台
+                                    <i class="fa-solid fa-download"></i> 雙檔同時下載
                                 </button>
                             </div>
                         </div>
@@ -578,7 +487,7 @@
                                     <i class="fa-solid fa-copy mr-1"></i>同 Sheet 三張照片說明統一
                                 </button>
                                 <button onclick="autoFillPhotosIntoSlots(false)" class="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded font-semibold transition">
-                                    <i class="fa-solid fa-wand-sparkles mr-1"></i>自動帶入照片說明文字與照片
+                                    <i class="fa-solid fa-wand-sparkles mr-1"></i>自動帶入照片與位置
                                 </button>
                             </div>
                         </div>
@@ -610,7 +519,7 @@
                                 <i class="fa-solid fa-file-excel"></i>
                             </div>
                             <h3 class="text-base font-bold text-slate-600">尚未載入 Excel 照片紀錄表 (.xlsx)</h3>
-                            <p class="text-xs text-slate-400 mt-1 max-w-md">請至「1. 匯入原檔」上傳您的 .xlsx 檔案，系統會自動帶入照片文字與位置。</p>
+                            <p class="text-xs text-slate-400 mt-1 max-w-md">請至「1. 匯入原檔」上傳您的 .xlsx 檔案，系統會自動帶入照片與位置。</p>
                         </div>
                     </div>
                 </section>
@@ -657,7 +566,7 @@
 
                         <div id="photos-grid" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
                         <div id="empty-photos-msg" class="text-center py-10 text-slate-400 text-sm border-2 border-dashed border-slate-200 rounded-xl">
-                            尚未匯入現場照片。匯入後系統將自動辨識照片內的檢測位置、黑字（設計）與藍字（實際），並填入 Excel「說明」下方欄位。
+                            尚未匯入現場照片。匯入後系統將自動辨識照片內的檢測位置、黑字（設計）與藍字（實際），並自動嵌入 Excel 照片框。
                         </div>
                     </div>
                 </section>
@@ -946,203 +855,8 @@
             }
         ];
 
-
-        // ==================== CLOUD COLLABORATION EXPORT ENGINE ====================
-        const cloudConfig = {
-            platformType: 'portal_open',
-            platformName: '雲端協作平台',
-            webhookUrl: '',
-            portalUrl: '',
-            alsoDownload: false,
-            dirHandle: null
-        };
-
-        function loadCloudConfigFromStorage() {
-            try {
-                const saved = localStorage.getItem('smart_site_qc_cloud_v1');
-                if (saved) {
-                    const parsed = JSON.parse(saved);
-                    cloudConfig.platformType = parsed.platformType || 'portal_open';
-                    cloudConfig.platformName = parsed.platformName || '雲端協作平台';
-                    cloudConfig.webhookUrl = parsed.webhookUrl || '';
-                    cloudConfig.portalUrl = parsed.portalUrl || '';
-                    cloudConfig.alsoDownload = Boolean(parsed.alsoDownload);
-                }
-            } catch (e) {}
-            updateCloudHeaderBadge();
-        }
-
-        function updateCloudHeaderBadge() {
-            const lbl = document.getElementById('header-cloud-label');
-            if (lbl) lbl.textContent = `匯出：${cloudConfig.platformName || '雲端協作平台'}`;
-        }
-
-
-        function toggleGasCodeBox() {
-            const box = document.getElementById('gas-code-box');
-            if (box) box.classList.toggle('hidden');
-        }
-
-        function copyGasScriptCode() {
-            const ta = document.getElementById('gas-script-textarea');
-            if (!ta) return;
-            ta.select();
-            navigator.clipboard?.writeText(ta.value);
-            showToast('已複製 Google Apps Script 接收端程式碼！', 'success');
-        }
-
-        function openCloudSettingsModal() {
-            document.getElementById('cloud-platform-type').value = cloudConfig.platformType;
-            document.getElementById('cloud-platform-name').value = cloudConfig.platformName;
-            document.getElementById('cloud-webhook-url').value = cloudConfig.webhookUrl;
-            document.getElementById('cloud-portal-url').value = cloudConfig.portalUrl;
-            document.getElementById('cloud-also-download').checked = cloudConfig.alsoDownload;
-            onCloudPlatformTypeChange();
-            document.getElementById('cloud-settings-modal').classList.remove('hidden');
-        }
-
-        function closeCloudSettingsModal() {
-            document.getElementById('cloud-settings-modal').classList.add('hidden');
-        }
-
-        function onCloudPlatformTypeChange() {
-            const t = document.getElementById('cloud-platform-type').value;
-            document.getElementById('cloud-webhook-group').classList.toggle('hidden', t !== 'webhook');
-            document.getElementById('cloud-fs-group').classList.toggle('hidden', t !== 'fs_folder');
-        }
-
-        async function pickCloudSyncFolder() {
-            if (!window.showDirectoryPicker) {
-                showToast('您的瀏覽器不支援直接選取資料夾，請改用 Chrome / Edge 或選擇 Webhook / 網頁協作模式', 'warning');
-                return;
-            }
-            try {
-                const handle = await window.showDirectoryPicker({ mode: 'readwrite' });
-                cloudConfig.dirHandle = handle;
-                document.getElementById('cloud-fs-folder-label').textContent = handle.name;
-                showToast(`已連結雲端同步資料夾：${handle.name}`, 'success');
-            } catch (e) {
-                if (e.name !== 'AbortError') showToast('選取資料夾失敗：' + e.message, 'error');
-            }
-        }
-
-        function saveCloudSettings() {
-            cloudConfig.platformType = document.getElementById('cloud-platform-type').value;
-            cloudConfig.platformName = document.getElementById('cloud-platform-name').value.trim() || '雲端協作平台';
-            cloudConfig.webhookUrl = document.getElementById('cloud-webhook-url').value.trim();
-            cloudConfig.portalUrl = document.getElementById('cloud-portal-url').value.trim();
-            cloudConfig.alsoDownload = document.getElementById('cloud-also-download').checked;
-            try {
-                localStorage.setItem('smart_site_qc_cloud_v1', JSON.stringify({
-                    platformType: cloudConfig.platformType,
-                    platformName: cloudConfig.platformName,
-                    webhookUrl: cloudConfig.webhookUrl,
-                    portalUrl: cloudConfig.portalUrl,
-                    alsoDownload: cloudConfig.alsoDownload
-                }));
-            } catch (e) {}
-            updateCloudHeaderBadge();
-            closeCloudSettingsModal();
-            showToast(`已儲存雲端協作設定（目標：${cloudConfig.platformName}）`, 'success');
-        }
-
-        function blobToBase64(blob) {
-            return new Promise((resolve, reject) => {
-                const reader = new FileReader();
-                reader.onloadend = () => {
-                    const res = String(reader.result || '');
-                    resolve(res.includes(',') ? res.split(',')[1] : res);
-                };
-                reader.onerror = reject;
-                reader.readAsDataURL(blob);
-            });
-        }
-
-        async function exportToCloudPlatform(blob, filename, fileKind) {
-            const targetName = cloudConfig.platformName || '雲端協作平台';
-            appendParseLog(`[雲端協作匯出] 準備將「${filename}」匯出至 ${targetName}...`);
-
-            if (cloudConfig.platformType === 'webhook') {
-                if (!cloudConfig.webhookUrl) {
-                    openCloudSettingsModal();
-                    showToast('請先填入雲端協作平台的 Webhook / API 接收網址！', 'warning');
-                    return;
-                }
-                try {
-                    showToast(`正在上傳「${filename}」至 ${targetName}...`, 'info');
-                    const base64Data = await blobToBase64(blob);
-                    const payload = {
-                        platform: targetName,
-                        fileKind,
-                        filename,
-                        mimeType: blob.type,
-                        docNo: state.meta.docNo,
-                        projectName: state.meta.projectName,
-                        location: state.meta.location,
-                        workItem: state.meta.workItem,
-                        inspectDate: state.meta.inspectDate,
-                        rocDateText: state.meta.rocDateText,
-                        uploadedAt: new Date().toISOString(),
-                        fileBase64: base64Data
-                    };
-                    const isGoogleAppsScript = /script\.google\.com/i.test(cloudConfig.webhookUrl);
-                    const resp = await fetch(cloudConfig.webhookUrl, {
-                        method: 'POST',
-                        redirect: 'follow',
-                        headers: {
-                            'Content-Type': isGoogleAppsScript ? 'text/plain;charset=utf-8' : 'application/json'
-                        },
-                        body: JSON.stringify(payload)
-                    });
-                    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-                    appendParseLog(`[雲端協作成功] 「${filename}」已成功傳送至 ${targetName}！`);
-                    showToast(`已成功匯出至 ${targetName}：${filename}`, 'success');
-                    if (cloudConfig.alsoDownload) triggerDownload(blob, filename);
-                    if (cloudConfig.portalUrl) window.open(cloudConfig.portalUrl, '_blank', 'noopener');
-                } catch (err) {
-                    console.error('Cloud webhook upload error:', err);
-                    appendParseLog(`[雲端協作失敗] ${err.message}`);
-                    showToast(`雲端 API 傳送失敗（${err.message}），已自動改存本機備份`, 'error');
-                    triggerDownload(blob, filename);
-                }
-                return;
-            }
-
-            if (cloudConfig.platformType === 'fs_folder') {
-                try {
-                    if (!cloudConfig.dirHandle) {
-                        if (!window.showDirectoryPicker) throw new Error('瀏覽器不支援直接寫入資料夾');
-                        cloudConfig.dirHandle = await window.showDirectoryPicker({ mode: 'readwrite' });
-                    }
-                    const fileHandle = await cloudConfig.dirHandle.getFileHandle(filename, { create: true });
-                    const writable = await fileHandle.createWritable();
-                    await writable.write(blob);
-                    await writable.close();
-                    appendParseLog(`[雲端同步資料夾] 已直接寫入「${cloudConfig.dirHandle.name}/${filename}」`);
-                    showToast(`已直接儲存至雲端同步資料夾（${cloudConfig.dirHandle.name}）：${filename}`, 'success');
-                    if (cloudConfig.alsoDownload) triggerDownload(blob, filename);
-                    return;
-                } catch (err) {
-                    if (err.name === 'AbortError') return;
-                    showToast(`寫入雲端同步資料夾失敗：${err.message}`, 'error');
-                    return;
-                }
-            }
-
-            // Default: 'portal_open' -> Save file & open Cloud Collaboration Platform URL
-            triggerDownload(blob, filename);
-            appendParseLog(`[雲端協作匯出] 已產生「${filename}」並引導至 ${targetName}`);
-            if (cloudConfig.portalUrl) {
-                window.open(cloudConfig.portalUrl, '_blank', 'noopener');
-                showToast(`已匯出「${filename}」並開啟 ${targetName}！`, 'success');
-            } else {
-                showToast(`已產生「${filename}」！可點右上角「匯出：${targetName}」設定協作平台網址自動跳轉上傳`, 'success');
-            }
-        }
-
         // ==================== INITIALIZATION ====================
         window.onload = function() {
-            loadCloudConfigFromStorage();
             loadRulesFromStorage();
             syncMetaInputs();
             renderRulesList();
@@ -1294,7 +1008,6 @@
                         .replace(/(模板支撐施工查驗|模板支撐|模板工程|鋼筋綁紮|鋼筋工程|施工查驗|查驗紀錄|查驗表|查驗)/g, '')
                         .trim();
 
-                    // 若無特定工項關鍵字，例如「7F廁所防水施工查驗 (1)」，去除「施工查驗」後即為「7F廁所防水」
                     const cleanedRest = cleanLocationForExcelProject(restPart).replace(/(查驗紀錄|查驗表|查驗)$/g, '').trim();
                     state.meta.location = locPart || cleanedRest;
                     state.meta.floorOnly = extractFloorOnly(state.meta.location);
@@ -1476,7 +1189,6 @@
                     tables
                 };
 
-                // Extract original "分項工程名稱" & "工程名稱" from the cell to the right in the Word table
                 let extractedWorkItemFromWord = '';
                 let extractedProjectFromWord = '';
                 tables.forEach(tbl => {
@@ -1513,7 +1225,7 @@
                 renderExactDocument('word');
                 if (state.docs.excel.loaded) renderExactDocument('excel');
                 runValidationEngine();
-                showToast('Word 原檔已載入（待 Excel 與照片均上傳後將自動轉跳）', 'success');
+                showToast('Word 原檔已載入（編輯後可直接點擊「下載 Word (.docx)」）', 'success');
                 checkAndAutoNavigateAfterAllUploaded();
             } catch (err) {
                 console.error(err);
@@ -1608,7 +1320,6 @@
                 rawRows.push(rowCells);
             });
 
-            // Resolve vertical merges (rowspan)
             for (let r = 0; r < rawRows.length; r++) {
                 for (let i = 0; i < rawRows[r].length; i++) {
                     const cell = rawRows[r][i];
@@ -1624,7 +1335,6 @@
                 }
             }
 
-            // Detect "抽查結果" column index (must NOT be column 0, and should be a column header on the right side)
             let oxColMin = -1;
             let oxColMax = -1;
             let headerRowIdx = -1;
@@ -1652,8 +1362,6 @@
                     const t = (cell.text || '').trim();
                     const inDetectedOXCol = oxColMin !== -1 && r > headerRowIdx && cell.c >= oxColMin && cell.c <= oxColMax && cell.colspan <= 2;
 
-                    // ONLY cells strictly inside the "抽查結果" column become ○ / ╳ / ／ selector buttons;
-                    // all other cells remain regular editable text cells.
                     if (inDetectedOXCol) {
                         cell.isOX = true;
                         if (t === '○' || t === 'O' || t === 'o' || t === '合格') cell.oxValue = '○';
@@ -1706,7 +1414,7 @@
                 updateDocStatusUI();
                 renderExactDocument('excel');
                 runValidationEngine();
-                showToast('Excel 原檔已載入（待 Word 與照片均上傳後將自動轉跳）', 'success');
+                showToast('Excel 原檔已載入（編輯後可直接點擊「下載 Excel (.xlsx)」）', 'success');
                 checkAndAutoNavigateAfterAllUploaded();
             } catch (err) {
                 console.error(err);
@@ -1752,7 +1460,6 @@
                 }
             });
 
-            // Determine true last used column (ignore trailing empty unmerged ghost columns)
             const scanMaxR = Math.min(range.e.r, 60);
             const scanMaxC = Math.min(range.e.c, 25);
             let trueMaxC = maxMergedCol;
@@ -1771,7 +1478,6 @@
                 }
             }
 
-            // Build proportional column widths from sheet['!cols']
             const colWidths = [];
             let totalColWeight = 0;
             for (let c = range.s.c; c <= trueMaxC; c++) {
@@ -1794,7 +1500,6 @@
                     const cellObj = sheet[cellAddr];
                     let valText = cellObj && cellObj.v !== undefined ? String(cellObj.v).trim() : '';
 
-                    // Convert Excel numeric date serial (e.g. 46344) into YYYY/MM/DD if formatted as date
                     if (cellObj && cellObj.t === 'n' && cellObj.z && /[ymd]/i.test(cellObj.z)) {
                         const conv = excelSerialToWesternSlashDate(cellObj.v);
                         if (conv) valText = conv;
@@ -1829,14 +1534,12 @@
                 rows.push(rowCells);
             }
 
-            // Detect right-hand metadata & text slots below labels: 試驗日期, 照片位置, 說明
             for (let r = 0; r < rows.length; r++) {
                 for (let c = 0; c < rows[r].length; c++) {
                     const cell = rows[r][c];
                     if (cell.hidden) continue;
                     const compact = (cell.text || '').replace(/\s+/g, '');
 
-                    // 1. Cell labeled "試驗日期" -> the merged cell directly below it gets Western YYYY/MM/DD date
                     if (compact === '試驗日期') {
                         cell.alignCenter = true;
                         const belowR = r + cell.rowspan;
@@ -1854,7 +1557,6 @@
                         }
                     }
 
-                    // 2. Cell labeled "照片位置" -> the merged cell directly below it is a TEXT location slot (NOT a photo slot!)
                     if (compact === '照片位置') {
                         cell.alignCenter = true;
                         const belowR = r + cell.rowspan;
@@ -1868,7 +1570,6 @@
                         }
                     }
 
-                    // 3. Cell labeled "說明" or "照片說明" -> the merged cell directly below it is a TEXT description slot (NOT a photo slot!)
                     if (compact === '說明' || compact === '照片說明' || compact === '施工說明') {
                         cell.alignCenter = true;
                         const belowR = r + cell.rowspan;
@@ -1881,7 +1582,6 @@
                 }
             }
 
-            // Second pass: mark ONLY true left-side photo image frames (large rowspan >= 4, excluding text/date slots)
             for (let r = 0; r < rows.length; r++) {
                 for (let c = 0; c < rows[r].length; c++) {
                     const cell = rows[r][c];
@@ -2052,7 +1752,7 @@
                 ],
                 [
                     mkCell(2, 0, '工程項目', { bgHex: '#f8fafc' }),
-                    mkCell(2, 1, '6F塔吊回補孔', { colspan: 2 }),
+                    mkCell(2, 1, '鋼筋工程-6F塔吊回補孔', { colspan: 2 }),
                     mkCell(2, 3, '監造單位', { bgHex: '#f8fafc' }),
                     mkCell(2, 4, '九典聯合建築師事務所')
                 ],
@@ -2109,60 +1809,6 @@
                 ],
                 [
                     mkCell(18, 3, '6F', { colspan: 2, isPhotoLocationSlot: true, alignCenter: true })
-                ],
-                // Photo Block 1
-                [
-                    mkCell(3, 0, '', { colspan: 3, rowspan: 6, isPhotoSlot: true }),
-                    mkCell(3, 3, '試驗日期', { colspan: 2, bgHex: '#f8fafc', alignCenter: true })
-                ],
-                [
-                    mkCell(4, 3, '2026/11/18', { colspan: 2, isTestDateSlot: true, alignCenter: true })
-                ],
-                [
-                    mkCell(5, 3, '照片位置', { colspan: 2, bgHex: '#f8fafc', alignCenter: true })
-                ],
-                [
-                    mkCell(6, 3, '6F塔吊回補孔', { colspan: 2, isPhotoLocationSlot: true, alignCenter: true })
-                ],
-                [
-                    mkCell(7, 3, '說明', { colspan: 2, bgHex: '#f8fafc', alignCenter: true })
-                ],
-                [
-                    mkCell(8, 3, '設計 版筋(雙層雙向)：#4-5支95cm/5支99cm，搭接80cm\n實際 版筋(雙層雙向)：#4-5支95cm/5支99cm，搭接80cm', { colspan: 2, isPhotoDescSlot: true, alignCenter: true })
-                ],
-                // Photo Block 2
-                [
-                    mkCell(9, 0, '', { colspan: 3, rowspan: 6, isPhotoSlot: true }),
-                    mkCell(9, 3, '試驗日期', { colspan: 2, bgHex: '#f8fafc', alignCenter: true })
-                ],
-                [
-                    mkCell(10, 3, '2026/11/18', { colspan: 2, isTestDateSlot: true, alignCenter: true })
-                ],
-                [
-                    mkCell(11, 3, '照片位置', { colspan: 2, bgHex: '#f8fafc', alignCenter: true })
-                ],
-                [
-                    mkCell(12, 3, '6F塔吊回補孔', { colspan: 2, isPhotoLocationSlot: true, alignCenter: true })
-                ],
-                [
-                    mkCell(13, 3, '說明', { colspan: 2, bgHex: '#f8fafc', alignCenter: true })
-                ],
-                [
-                    mkCell(14, 3, '設計 版筋(雙層雙向)：#4-5支95cm/5支99cm，搭接80cm\n實際 版筋(雙層雙向)：#4-5支95cm/5支99cm，搭接80cm', { colspan: 2, isPhotoDescSlot: true, alignCenter: true })
-                ],
-                // Photo Block 3
-                [
-                    mkCell(15, 0, '', { colspan: 3, rowspan: 6, isPhotoSlot: true }),
-                    mkCell(15, 3, '試驗日期', { colspan: 2, bgHex: '#f8fafc', alignCenter: true })
-                ],
-                [
-                    mkCell(16, 3, '2026/11/18', { colspan: 2, isTestDateSlot: true, alignCenter: true })
-                ],
-                [
-                    mkCell(17, 3, '照片位置', { colspan: 2, bgHex: '#f8fafc', alignCenter: true })
-                ],
-                [
-                    mkCell(18, 3, '6F塔吊回補孔', { colspan: 2, isPhotoLocationSlot: true, alignCenter: true })
                 ],
                 [
                     mkCell(19, 3, '說明', { colspan: 2, bgHex: '#f8fafc', alignCenter: true })
@@ -2252,7 +1898,6 @@
                                         updatedCount++;
                                     }
                                 } else if ((label === '檢查位置' || label === '施工位置') && floorStr) {
-                                    // Word 檢查位置僅須帶入樓層 "xF"
                                     nextCell.text = floorStr;
                                     updatedCount++;
                                 } else if (label === '檢查日期' && m.rocDateText) {
@@ -2280,7 +1925,6 @@
                             }
 
                             if (docKey === 'excel' && cell.isPhotoLocationSlot && floorStr) {
-                                // Excel 照片位置也僅須帶入樓層 "xF"
                                 cell.text = floorStr;
                                 updatedCount++;
                             }
@@ -2344,7 +1988,6 @@
             const sel = state.selectedCells[docKey];
             let html = `<div class="doc-sheet">`;
 
-            // Top header paragraphs (e.g., 表7-6 title & right-aligned 編號)
             if (doc.headerParagraphs && doc.headerParagraphs.length > 0) {
                 html += `<div class="mb-2 space-y-1">`;
                 doc.headerParagraphs.forEach(p => {
@@ -2358,7 +2001,6 @@
                 html += `</div>`;
             }
 
-            // Tables
             doc.tables.forEach((tbl, tIdx) => {
                 html += `<table class="exact-table">`;
                 if (tbl.colPercentages && tbl.colPercentages.length > 0) {
@@ -2433,7 +2075,6 @@
                 html += `</table>`;
             });
 
-            // Footer sign-off paragraphs (split into 50% left and 50% right starting from center)
             if (doc.footerParagraphs && doc.footerParagraphs.length > 0) {
                 html += `<div class="mt-3 space-y-2 text-xs font-bold text-slate-900">`;
                 doc.footerParagraphs.forEach(p => {
@@ -2609,7 +2250,7 @@
                     row.forEach(cell => {
                         if (cell.hidden) return;
                         if (cell.isPhotoSlot) {
-                            cell.photoId = null; // 先清除舊照片綁定
+                            cell.photoId = null;
                             photoSlots.push(cell);
                         }
                         if (cell.isPhotoLocationSlot) locSlots.push(cell);
@@ -2617,7 +2258,6 @@
                 });
             });
 
-            // 覆蓋新的現場照片（Excel 「說明」下方欄位維持原 Excel 內容不覆蓋）
             photoSlots.forEach((slot, idx) => {
                 if (state.photos[idx]) {
                     slot.photoId = state.photos[idx].id;
@@ -2630,7 +2270,6 @@
                 slot.text = extractFloorOnly(rawLoc) || slot.text;
             });
 
-            // Sync Excel 工程項目 from whiteboard 1st row "檢驗項目" if detected, else cleaned location (without 施工查驗)
             const excelProjectValue = getResolvedExcelProjectItem();
             if (excelProjectValue) {
                 excelDoc.tables.forEach(tbl => {
@@ -2649,7 +2288,7 @@
 
             renderExactDocument('excel');
             if (!silent) {
-                showToast('已自動將現場照片與對應設計/實際文字帶入 Excel 欄位！', 'success');
+                showToast('已自動將現場照片與位置帶入 Excel 欄位！', 'success');
             }
         }
 
@@ -2733,7 +2372,6 @@
                         const ctx = canvas.getContext('2d');
                         ctx.drawImage(img, 0, 0);
 
-                        // Scan for bright whiteboard region
                         const imgData = ctx.getImageData(0, 0, w, h).data;
                         let minX = w, minY = h, maxX = 0, maxY = 0, brightCount = 0;
 
@@ -2767,7 +2405,6 @@
                             });
                         }
 
-                        // Crop whiteboard row 2 ("檢驗項目" 1st line, approx 16% to 32% height of whiteboard)
                         const itemCropX = Math.max(0, Math.round(minX + boardW * 0.28));
                         const itemCropY = Math.max(0, Math.round(minY + boardH * 0.15));
                         const itemCropW = Math.max(20, Math.round(boardW * 0.68));
@@ -2779,7 +2416,6 @@
                         const itemCtx = itemCanvas.getContext('2d');
                         itemCtx.drawImage(canvas, itemCropX, itemCropY, itemCropW, itemCropH, 0, 0, itemCropW, itemCropH);
 
-                        // Crop middle red-box specification zone (approx 32% to 68% height of whiteboard, right 70% width)
                         const cropX = Math.max(0, Math.round(minX + boardW * 0.28));
                         const cropY = Math.max(0, Math.round(minY + boardH * 0.30));
                         const cropW = Math.max(20, Math.round(boardW * 0.68));
@@ -2792,7 +2428,6 @@
                         cropCtx.drawImage(canvas, cropX, cropY, cropW, cropH, 0, 0, cropW, cropH);
                         const specCropUrl = cropCanvas.toDataURL('image/jpeg', 0.9);
 
-                        // Separate black ink layer vs blue ink layer
                         const cropData = cropCtx.getImageData(0, 0, cropW, cropH);
                         const blackCanvas = document.createElement('canvas');
                         blackCanvas.width = cropW;
@@ -2948,11 +2583,11 @@
             showToast('已完成重新辨識！', 'success');
         }
 
+        // ==================== DIRECT NATIVE WORD (.DOCX) & EXCEL (.XLSX) DOWNLOAD ====================
         function setWordCellTextXml(xmlDoc, tc, newVal, options = {}) {
             const W_NS = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
             const XML_NS = 'http://www.w3.org/XML/1998/namespace';
 
-            // 1. Handle diagonal slash borders (<w:tr2bl> and <w:tl2br>)
             if (options.isOX) {
                 let tcPr = tc.getElementsByTagName('w:tcPr')[0];
                 if (!tcPr) {
@@ -2975,14 +2610,13 @@
                     tr2bl.setAttribute('w:sz', '4');
                     tr2bl.setAttribute('w:space', '0');
                     tr2bl.setAttribute('w:color', 'auto');
-                    newVal = ''; // Use native Word diagonal border instead of text character
+                    newVal = '';
                 } else if (tcBorders) {
                     Array.from(tcBorders.getElementsByTagName('w:tr2bl')).forEach(el => tcBorders.removeChild(el));
                     Array.from(tcBorders.getElementsByTagName('w:tl2br')).forEach(el => tcBorders.removeChild(el));
                 }
             }
 
-            // 2. Write text safely into existing or newly created <w:r><w:t>
             const pNodes = Array.from(tc.getElementsByTagName('w:p'));
             let targetP = pNodes[0];
             if (!targetP) {
@@ -2993,7 +2627,6 @@
                 tc.removeChild(pNodes[pIdx]);
             }
 
-            // Ensure center alignment for OX cells
             if (options.isOX) {
                 let pPr = targetP.getElementsByTagName('w:pPr')[0];
                 if (!pPr) {
@@ -3008,7 +2641,6 @@
                 jc.setAttribute('w:val', 'center');
             }
 
-            // Clone run properties (font/size) from first existing run if available, stripping red color
             const existingRuns = Array.from(targetP.getElementsByTagName('w:r'));
             let clonedRPr = null;
             if (existingRuns.length > 0) {
@@ -3038,18 +2670,41 @@
             targetP.appendChild(newRun);
         }
 
+        function buildFallbackWordHtmlBlob(wordDoc) {
+            const container = document.getElementById('word-document-canvas');
+            const tableHtml = container ? container.innerHTML : '';
+            const docHtml = `<!DOCTYPE html>
+<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
+<head><meta charset="utf-8"><title>${escapeHtml(wordDoc.fileName || '施工抽查紀錄表')}</title>
+<style>
+  body { font-family: "PMingLiU", "新細明體", "Noto Sans TC", serif; font-size: 11pt; }
+  table { border-collapse: collapse; width: 100%; }
+  td, th { border: 1px solid #000000; padding: 4px 6px; vertical-align: middle; }
+</style>
+</head>
+<body>${tableHtml}</body>
+</html>`;
+            return new Blob(['\ufeff', docHtml], { type: 'application/msword;charset=utf-8' });
+        }
+
         async function exportNativeWordDocx() {
             const wordDoc = state.docs.word;
             if (!wordDoc.loaded) {
                 showToast('尚未載入 Word 查驗表！', 'warning');
                 return;
             }
-            if (!wordDoc.rawBuffer) {
-                showToast('目前為範例模式，請上傳您的 .docx 原檔後即可直接寫入原 XML 並下載！', 'info');
-                return;
-            }
 
             try {
+                if (!wordDoc.rawBuffer) {
+                    // 範例模式直接匯出可開啟的 Word 檔
+                    const fallbackBlob = buildFallbackWordHtmlBlob(wordDoc);
+                    const fallbackName = buildExportFilename(wordDoc.fileName, '施工抽查紀錄表', 'doc');
+                    triggerDownload(fallbackBlob, fallbackName);
+                    appendParseLog(`[Word 下載完成] 已直接下載範例 Word 檔案：${fallbackName}`);
+                    showToast(`已開始下載 Word 檔案：${fallbackName}`, 'success');
+                    return;
+                }
+
                 const zip = await JSZip.loadAsync(wordDoc.rawBuffer);
                 const docXmlStr = await zip.file('word/document.xml').async('string');
                 const parser = new DOMParser();
@@ -3099,12 +2754,17 @@
                 const updatedXml = serializer.serializeToString(xmlDoc);
                 zip.file('word/document.xml', updatedXml);
 
-                const outBlob = await zip.generateAsync({ type: 'blob' });
+                const outBlob = await zip.generateAsync({
+                    type: 'blob',
+                    mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+                });
                 const outFilename = buildExportFilename(wordDoc.fileName, '施工抽查紀錄表', 'docx');
-                await exportToCloudPlatform(outBlob, outFilename, 'word');
+                triggerDownload(outBlob, outFilename);
+                appendParseLog(`[Word 下載完成] 已直接下載：${outFilename}`);
+                showToast(`已成功下載 Word 檔案：${outFilename}`, 'success');
             } catch (err) {
                 console.error(err);
-                showToast('匯出 Word 失敗：' + err.message, 'error');
+                showToast('下載 Word 失敗：' + err.message, 'error');
             }
         }
 
@@ -3126,7 +2786,6 @@
             try {
                 const wb = new ExcelJS.Workbook();
                 if (excelDoc.rawBuffer) {
-                    // 先透過 JSZip 清除原 Excel 內的舊圖片與繪圖關聯，確保舊照片完全刪除後再覆蓋新照片
                     const cleanZip = await JSZip.loadAsync(excelDoc.rawBuffer);
                     Object.keys(cleanZip.files).forEach(path => {
                         if (path.startsWith('xl/media/') || path.startsWith('xl/drawings/')) {
@@ -3147,7 +2806,40 @@
                     const cleanedBuffer = await cleanZip.generateAsync({ type: 'arraybuffer' });
                     await wb.xlsx.load(cleanedBuffer);
                 } else {
-                    wb.addWorksheet(excelDoc.activeSheetName || '施工查驗照片');
+                    const wsSample = wb.addWorksheet(excelDoc.activeSheetName || '施工查驗照片');
+                    wsSample.columns = [
+                        { width: 16 },
+                        { width: 22 },
+                        { width: 22 },
+                        { width: 16 },
+                        { width: 28 }
+                    ];
+                    const tblSample = excelDoc.tables[0];
+                    if (tblSample) {
+                        tblSample.rows.forEach((row, rIdx) => {
+                            row.forEach((cell, cIdx) => {
+                                if (cell.hidden) return;
+                                if ((cell.colspan || 1) > 1 || (cell.rowspan || 1) > 1) {
+                                    try {
+                                        wsSample.mergeCells(
+                                            rIdx + 1,
+                                            cIdx + 1,
+                                            rIdx + (cell.rowspan || 1),
+                                            cIdx + (cell.colspan || 1)
+                                        );
+                                    } catch (e) {}
+                                }
+                                const ec = wsSample.getCell(rIdx + 1, cIdx + 1);
+                                ec.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
+                                ec.border = {
+                                    top: { style: 'thin' },
+                                    left: { style: 'thin' },
+                                    bottom: { style: 'thin' },
+                                    right: { style: 'thin' }
+                                };
+                            });
+                        });
+                    }
                 }
 
                 const ws = wb.getWorksheet(excelDoc.activeSheetName) || wb.worksheets[0];
@@ -3182,16 +2874,25 @@
                     type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
                 });
                 const outFilename = buildExportFilename(excelDoc.fileName, '施工查驗照片', 'xlsx');
-                await exportToCloudPlatform(outBlob, outFilename, 'excel');
+                triggerDownload(outBlob, outFilename);
+                appendParseLog(`[Excel 下載完成] 已直接下載：${outFilename}`);
+                showToast(`已成功下載 Excel 檔案：${outFilename}`, 'success');
             } catch (err) {
                 console.error(err);
-                showToast('匯出 Excel 失敗：' + err.message, 'error');
+                showToast('下載 Excel 失敗：' + err.message, 'error');
             }
         }
 
         async function exportBothWordAndExcel() {
+            if (!state.docs.word.loaded && !state.docs.excel.loaded) {
+                showToast('請先匯入 Word 或 Excel 原檔（或載入原檔範例）後再下載！', 'warning');
+                return;
+            }
             if (state.docs.word.loaded) await exportNativeWordDocx();
-            if (state.docs.excel.loaded) await exportNativeExcelXlsx();
+            if (state.docs.excel.loaded) {
+                await new Promise(r => setTimeout(r, 250));
+                await exportNativeExcelXlsx();
+            }
         }
 
         // ==================== PHOTO UPLOAD, EXIF & WATERMARK ENGINE ====================
@@ -3228,7 +2929,6 @@
             const statusEl = document.getElementById('status-photos');
             if (statusEl) statusEl.textContent = `正在辨識 ${files.length} 張照片白板紅框文字...`;
 
-            // 若非單格補傳，先刪除舊照片再覆蓋新照片
             if (!keepExisting) {
                 state.photos = [];
                 ['word', 'excel'].forEach(docKey => {
@@ -3245,7 +2945,6 @@
                 });
             }
 
-            // 優先由照片檔名解析文件編號與檢查位置（例："1151120-EC-11-095 7F廁所防水施工查驗 (1).jpg" -> 編號 1151120-EC-11-095、位置 7F廁所防水）
             const matchingPhotoFile = files.find(f => /^\d{6,7}[-－][A-Za-z0-9\-－]+/.test(f.name.trim()));
             if (matchingPhotoFile) {
                 parseInspectionFilename(matchingPhotoFile.name);
@@ -3301,7 +3000,7 @@
             if (unrecCount > 0) {
                 showToast(`【特別通知】有 ${unrecCount} 張照片無法辨識白板內容，請至「4. 現場照片」手動輸入！`, 'warning');
             } else {
-                showToast(`已成功載入 ${files.length} 張新照片並覆蓋舊照片（Excel 說明欄維持原內容）！`, 'success');
+                showToast(`已成功載入 ${files.length} 張新照片並嵌入 Excel 照片框！`, 'success');
             }
             event.target.value = '';
             if (!keepExisting) {
@@ -3799,7 +3498,7 @@
                         <i class="fa-solid fa-circle-check text-emerald-600 text-xl"></i>
                         <div>
                             <div class="font-bold">太棒了！目前無重複性錯誤或疏漏</div>
-                            <div class="text-emerald-700 mt-0.5">原檔格式、判定欄與照片皆已通過所有防呆檢核，可安心匯出。</div>
+                            <div class="text-emerald-700 mt-0.5">原檔格式、判定欄與照片皆已通過所有防呆檢核，可直接下載 Word 與 Excel。</div>
                         </div>
                     </div>
                 `;
@@ -3905,7 +3604,7 @@
                         <i class="fa-solid fa-file-excel"></i>
                     </div>
                     <h3 class="text-base font-bold text-slate-600">尚未載入 Excel 照片紀錄表 (.xlsx)</h3>
-                    <p class="text-xs text-slate-400 mt-1 max-w-md">請至「1. 匯入原檔」上傳您的 .xlsx 檔案，系統會自動帶入照片文字與位置。</p>
+                    <p class="text-xs text-slate-400 mt-1 max-w-md">請至「1. 匯入原檔」上傳您的 .xlsx 檔案，系統會自動帶入照片與位置。</p>
                 </div>
             `;
 
